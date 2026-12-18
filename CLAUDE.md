@@ -44,14 +44,22 @@ Segundo caso: fecha de cambio 16/12/2026, 3 cheques de $500.000 con pago 28/01, 
   - `ej: true` → muestra el aviso "Cargado con un ejemplo".
 - **Persistencia:** `localStorage` con la clave `descuento-cheques-v1`, dentro de try/catch. Si no hay nada guardado, arranca con el caso de prueba como ejemplo.
 - **Render:** la lista de cheques se re-renderiza solo al agregar o quitar; al escribir se actualizan los resultados en el lugar (para no perder el foco).
-- **Inputs de dinero:** `inputmode="decimal"`, se parsean quitando puntos (coma = decimal) y se formatean al salir del campo.
+- **Inputs de dinero y tasa:** `inputmode="decimal"`. Función `parse`:
+  - Si hay coma → la coma es decimal y los puntos son de miles (`1.234,56`).
+  - Si no hay coma y hay un solo punto seguido de 1–2 cifras → el punto es decimal (`15.5`, `500000.50`), por si el teclado del iPhone muestra punto.
+  - Si no → los puntos son de miles (`2.695.300`, `1.500`).
+  - Los montos se formatean al salir del campo.
 - **Funciones:**
   - Agregar y quitar cheque.
-  - Campo "Entregó" → muestra "Falta entregar", "Se entregó de más" u "Operación saldada".
+  - Campo "Entregó" → muestra "Falta entregar", "Se entregó de más" u "Operación saldada" (lo mismo en pantalla y en el resumen de WhatsApp).
   - **Enviar resumen por WhatsApp** (link `https://wa.me/?text=...`).
+  - **Avisos:**
+    - Cheques con error o a medio cargar no suman: debajo del total aparece "⚠ N cheque(s) no se está(n) sumando" y el resumen agrega "⚠ N cheque(s) quedó/quedaron afuera del total". Un cheque totalmente vacío no cuenta.
+    - Cada cheque incompleto dice qué falta: fecha de cambio, monto o fecha de pago.
+    - Tasa vacía o 0 → "⚠ Falta cargar la tasa mensual." en rojo, en lugar de la tasa diaria.
   - **Copiar** resumen (clipboard).
   - **Limpiar**, con confirmación propia en la página (no usa `confirm()`). Resetea los cheques, pone la fecha de hoy y conserva la tasa.
-- **Diseño:** mobile-first, ancho máximo 640px, fondo celeste `#dff1f7`, tinta `#06222e`, acento rosa `#ff2e7e`, verde para "Se paga". Tiene modo oscuro con `light-dark()`. Botones de 44–52px y fuente de inputs ≥16px (para que iOS no haga zoom).
+- **Diseño:** mobile-first, ancho máximo 640px, fondo celeste `#dff1f7`, tinta `#06222e`, acento rosa `#ff2e7e`, verde para "Se paga". Tiene modo oscuro con `light-dark()`, dentro de `@supports`; antes hay colores claros fijos como respaldo para iOS < 17.5 (ahí no hay modo oscuro). Botones de 44–52px y fuente de inputs ≥16px (para que iOS no haga zoom).
 - Metas PWA para iOS: `apple-mobile-web-app-capable`, título "Cheques", `viewport-fit=cover` con safe-area.
 
 ## Limitaciones conocidas
