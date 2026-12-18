@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cheques">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#dff1f7">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Descuento de cheques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#fff,#0c3242);--ink:light-dark(#06222e,#e6f5fa);--mute:light-dark(#4a6a77,#9cc0cd);--line:light-dark(#c4e0ea,#1d4b5c);--acc:#ff2e7e;--ok:light-dark(#0a7a55,#4fd1a1);--bad:light-dark(#c2185b,#ff7aa8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 120px max(16px,env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif}
+label{display:block;font-size:15px;font-weight:600;color:var(--mute)}
+input{display:block;width:100%;margin-top:6px;font:600 20px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px;-webkit-appearance:none;appearance:none}
+input:focus{outline:none;border-color:var(--acc)}
+button,.btn{font:600 18px Inter,system-ui,sans-serif;min-height:52px;border-radius:14px;border:0;cursor:pointer;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-top:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header.top{padding:28px 0 4px}
+h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0}
+.ej{display:none;margin:10px 0 0;font-size:14px;color:var(--mute)}
+.ej.on{display:block}
+</style>
+<header class="top">
+  <h1>Descuento de cheques</h1>
+  <p class="ej" id="ej">Cargado con un ejemplo. Tocá «Limpiar» para empezar una operación nueva.</p>
+</header>
+
+<style>
+.base .two label{margin:0}
+.pctw{position:relative}
+.pctw span{position:absolute;right:14px;bottom:14px;font-weight:600;font-size:20px;color:var(--mute)}
+</style>
+<section class="card base" aria-label="Datos de la operación">
+  <div class="two">
+    <label for="fc">Fecha de cambio<input id="fc" type="date"></label>
+    <label for="tasa">Tasa mensual<div class="pctw"><input id="tasa" inputmode="decimal" autocomplete="off"><span>%</span></div></label>
+  </div>
+  <p class="hint" id="tdia">Tasa diaria: 0,50%</p>
+</section>
+
+<style>
+.chq header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.chq h2{font-size:22px;margin:0}
+.del{background:transparent;color:var(--mute);font-size:15px;min-height:44px;padding:0 10px;border:2px solid var(--line)}
+.mw{position:relative}
+.mw span{position:absolute;left:14px;bottom:14px;font-weight:600;font-size:20px;color:var(--mute)}
+.mw input{padding-left:32px}
+.res{display:grid;gap:6px;margin:14px 0 0;padding-top:12px;border-top:2px dashed var(--line)}
+.res div{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.res dt{font-size:15px;color:var(--mute)}
+.res dd{margin:0;font-weight:600;font-size:18px;text-align:right}
+.res dd.pay{color:var(--ok);font-size:20px}
+.err{grid-column:1/-1;color:var(--bad);font-weight:600;font-size:15px}
+.add{width:100%;margin-top:14px;background:transparent;color:var(--ink);border:2px dashed var(--ink);font-size:19px}
+@media(max-width:520px){.chq .two,.base .two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="lista" aria-label="Cheques"></section>
+<button class="add" id="add" type="button">+ Agregar cheque</button>
+
+<style>
+.tot{background:var(--ink);color:var(--bg);margin-top:22px}
+.tot label{color:inherit;opacity:.8}
+.tot .k{font-size:15px;opacity:.8;margin:0}
+.big{font-size:clamp(34px,10vw,48px);line-height:1.05;font-weight:700;color:var(--acc);margin:4px 0 14px;overflow-wrap:anywhere}
+.tot dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 16px}
+.tot dt{font-size:14px;opacity:.8}.tot dd{margin:0;font-weight:600;font-size:18px;overflow-wrap:anywhere}
+.tot input{background:transparent;color:inherit;border-color:currentColor}
+.falta{margin:10px 0 0;font-weight:600;font-size:18px}
+</style>
+<section class="card tot" aria-label="Totales">
+  <p class="k">Total a entregar</p>
+  <p class="big" id="tEnt">$ 0,00</p>
+  <dl>
+    <div><dt>Total en cheques</dt><dd id="tChq">$ 0,00</dd></div>
+    <div><dt>Total descuento</dt><dd id="tDesc">$ 0,00</dd></div>
+  </dl>
+  <label for="ent">Entregó<div class="mw"><span>$</span><input id="ent" inputmode="decimal" autocomplete="off"></div></label>
+  <p class="falta" id="falta"></p>
+</section>
+
+<style>
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.wa{background:var(--acc);color:#fff;grid-column:1/-1}
+.cp{background:var(--card);color:var(--ink)}
+.clr{background:var(--card);color:var(--bad)}
+.conf{display:none;margin-top:14px;text-align:center}
+.conf.on{display:block}
+.conf p{margin:0 0 12px;font-weight:600;font-size:18px}
+.conf .si{background:var(--bad);color:#fff}
+.conf .no{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+</style>
+<div class="acts">
+  <a class="btn wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Enviar resumen por WhatsApp</a>
+  <button class="cp" id="cp" type="button">Copiar</button>
+  <button class="clr" id="clr" type="button">Limpiar</button>
+</div>
+<div class="card conf" id="conf" role="alertdialog" aria-labelledby="confq">
+  <p id="confq">¿Borrar todos los cheques y empezar de nuevo?</p>
+  <div class="two"><button class="no" id="no" type="button">Cancelar</button><button class="si" id="si" type="button">Sí, borrar</button></div>
+</div>
+
+</main>
+
+<script>
+{
+const KEY='descuento-cheques-v1';
+const $=i=>document.getElementById(i);
+const money=n=>n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=n=>'$ '+money(n);
+const pct=n=>(n*100).toLocaleString('es-AR',{maximumFractionDigits:2})+'%';
+const parse=s=>{const n=parseFloat(String(s??'').replace(/[^\d,]/g,'').replace(',','.'));return isFinite(n)?n:0};
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const utc=s=>{const p=s.split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2])};
+const dmy=s=>s?s.split('-').reverse().join('/'):'';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S,uid=1;
+
+const sample=()=>({fc:'2026-12-17',tasa:15,ent:0,ej:true,rows:['2027-01-12','2027-01-25','2027-01-28','2027-02-10'].map((p,i)=>({id:i+1,monto:2695300,pago:p}))});
+const empty=t=>({fc:today(),tasa:t??15,ent:0,ej:false,rows:[{id:1,monto:0,pago:''}]});
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&Array.isArray(d.rows)?d:null}catch(e){return null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const calc=r=>{
+  if(!r.monto||!r.pago||!S.fc)return null;
+  const d=Math.round((utc(r.pago)-utc(S.fc))/864e5);
+  if(d<0)return{err:'La fecha de pago es anterior a la fecha de cambio.'};
+  const tt=d*(S.tasa/100/30),desc=r.monto*tt;
+  return{d,tt,desc,pagar:r.monto-desc};
+};
+
+const card=(r,i)=>`<article class="card chq" data-id="${r.id}">
+  <header><h2>Cheque ${i+1}</h2>${S.rows.length>1?`<button class="del" type="button" data-del="${r.id}" aria-label="Quitar cheque ${i+1}">Quitar</button>`:''}</header>
+  <div class="two">
+    <label for="m-${r.id}">Monto<div class="mw"><span>$</span><input id="m-${r.id}" data-m="${r.id}" inputmode="decimal" autocomplete="off" value="${r.monto?esc(money(r.monto)):''}"></div></label>
+    <label for="p-${r.id}">Fecha de pago<input id="p-${r.id}" data-p="${r.id}" type="date" value="${esc(r.pago)}"></label>
+  </div>
+  <dl class="res" id="r-${r.id}"></dl>
+</article>`;
+
+const render=()=>{
+  $('lista').innerHTML=S.rows.map(card).join('');
+  $('fc').value=S.fc;
+  $('tasa').value=S.tasa?String(S.tasa).replace('.',','):'';
+  $('ent').value=S.ent?money(S.ent):'';
+  update();
+};
+
+const update=()=>{
+  let tc=0,td=0,te=0;const lines=[];
+  S.rows.forEach((r,i)=>{
+    const c=calc(r),el=$('r-'+r.id);
+    if(!el)return;
+    if(!c){el.innerHTML='<div class="err" style="color:var(--mute);font-weight:400">Cargá monto y fecha de pago.</div>';return}
+    if(c.err){el.innerHTML=`<div class="err">${c.err}</div>`;return}
+    tc+=r.monto;td+=c.desc;te+=c.pagar;
+    el.innerHTML=`<div><dt>Días</dt><dd>${c.d} (${pct(c.tt)})</dd></div><div><dt>Se descuenta</dt><dd>${fmt(c.desc)}</dd></div><div><dt>Se paga</dt><dd class="pay">${fmt(c.pagar)}</dd></div>`;
+    lines.push(`${i+1}) ${fmt(r.monto)} · cobro ${dmy(r.pago)} · ${c.d} días (${pct(c.tt)}) → ${fmt(c.pagar)}`);
+  });
+  $('tdia').textContent='Tasa diaria: '+pct(S.tasa/100/30);
+  $('tEnt').textContent=fmt(te);$('tChq').textContent=fmt(tc);$('tDesc').textContent=fmt(td);
+  const f=te-S.ent;
+  $('falta').textContent=S.ent?(f>0.004?'Falta entregar: '+fmt(f):f<-0.004?'Se entregó de más: '+fmt(-f):'Operación saldada ✓'):'';
+  $('ej').classList.toggle('on',!!S.ej);
+  const txt=[`Descuento de cheques · ${dmy(S.fc)}`,`Tasa ${String(S.tasa).replace('.',',')}% mensual`,'',...lines,'',`Total en cheques: ${fmt(tc)}`,`Total descuento: ${fmt(td)}`,`TOTAL A ENTREGAR: ${fmt(te)}`].concat(S.ent?[`Entregó: ${fmt(S.ent)}`,`Falta entregar: ${fmt(Math.max(f,0))}`]:[]).join('\n');
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(txt);
+  $('cp').dataset.t=txt;
+  save();
+};
+
+const bind=()=>{
+  document.addEventListener('input',e=>{
+    const t=e.target,id=+(t.dataset.m||t.dataset.p||0);
+    if(t.id==='fc')S.fc=t.value;
+    else if(t.id==='tasa')S.tasa=parse(t.value);
+    else if(t.id==='ent')S.ent=parse(t.value);
+    else if(id){const r=S.rows.find(x=>x.id===id);if(!r)return;if(t.dataset.m)r.monto=parse(t.value);else r.pago=t.value}
+    else return;
+    S.ej=false;update();
+  });
+  document.addEventListener('focusout',e=>{
+    const t=e.target;
+    if(t.dataset.m||t.id==='ent'){const n=parse(t.value);t.value=n?money(n):''}
+  });
+  $('lista').addEventListener('click',e=>{
+    const d=e.target.closest('[data-del]');if(!d)return;
+    S.rows=S.rows.filter(r=>r.id!==+d.dataset.del);render();
+  });
+  $('add').addEventListener('click',()=>{
+    const id=uid++;S.rows.push({id,monto:0,pago:''});render();
+    const m=$('m-'+id);m.scrollIntoView({block:'center'});m.focus();
+  });
+  $('clr').addEventListener('click',()=>{$('conf').classList.add('on');$('conf').scrollIntoView({block:'center'})});
+  $('no').addEventListener('click',()=>$('conf').classList.remove('on'));
+  $('si').addEventListener('click',()=>{S=empty(S.tasa);uid=2;$('conf').classList.remove('on');render();scrollTo(0,0)});
+  $('cp').addEventListener('click',async()=>{
+    const b=$('cp');
+    try{await navigator.clipboard.writeText(b.dataset.t||'');b.textContent='¡Copiado!'}catch(err){b.textContent='No se pudo copiar'}
+    setTimeout(()=>b.textContent='Copiar',1800);
+  });
+};
+
+const start=d=>{
+  S=(d&&Array.isArray(d.rows))?d:(load()||sample());
+  uid=Math.max(0,...S.rows.map(r=>r.id))+1;
+  bind();render();
+};
+start({});
+}
+</script>
+</body>
+</html>
