@@ -53,6 +53,7 @@ Segundo caso: fecha de cambio 16/12/2026, 3 cheques de $500.000 con pago 28/01, 
   - Agregar y quitar cheque.
   - Campo "Entregó" → muestra "Falta entregar", "Se entregó de más" u "Operación saldada" (lo mismo en pantalla y en el resumen de WhatsApp).
   - **Enviar resumen por WhatsApp** (link `https://wa.me/?text=...`).
+  - **Enviar como imagen:** dibuja el resumen en un `<canvas>` (PNG a 2×, colores claros fijos), con cada cheque, los totales, lo entregado, los cheques que no suman y "Hecho el dd/mm/aaaa a las hh:mm" como constancia. Se comparte con `navigator.share({files})` (menú Compartir de iOS → WhatsApp); si el navegador no lo permite, se descarga. El PNG se arma de forma sincrónica para no perder el gesto del usuario en iOS. Se suma al botón de texto, no lo reemplaza.
   - **Avisos:**
     - Cheques con error o a medio cargar no suman: debajo del total aparece "⚠ N cheque(s) no se está(n) sumando" y el resumen agrega "⚠ N cheque(s) quedó/quedaron afuera del total". Un cheque totalmente vacío no cuenta.
     - Cada cheque incompleto dice qué falta: fecha de cambio, monto o fecha de pago.

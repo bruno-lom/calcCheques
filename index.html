@@ -109,6 +109,7 @@ h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0}
 .acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
 .wa{background:var(--acc);color:#fff;grid-column:1/-1}
 .cp{background:var(--card);color:var(--ink)}
+.img{background:var(--card);color:var(--ink);border:2px solid var(--acc);grid-column:1/-1}
 .clr{background:var(--card);color:var(--bad)}
 .conf{display:none;margin-top:14px;text-align:center}
 .conf.on{display:block}
@@ -118,6 +119,7 @@ h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0}
 </style>
 <div class="acts">
   <a class="btn wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Enviar resumen por WhatsApp</a>
+  <button class="img" id="img" type="button">Enviar como imagen</button>
   <button class="cp" id="cp" type="button">Copiar</button>
   <button class="clr" id="clr" type="button">Limpiar</button>
 </div>
@@ -144,7 +146,7 @@ const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth
 const utc=s=>{const p=s.split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2])};
 const dmy=s=>s?s.split('-').reverse().join('/'):'';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S,uid=1;
+let S,R,uid=1;
 
 const sample=()=>({fc:'2026-12-17',tasa:15,ent:0,ej:true,rows:['2027-01-12','2027-01-25','2027-01-28','2027-02-10'].map((p,i)=>({id:i+1,monto:2695300,pago:p}))});
 const empty=t=>({fc:today(),tasa:t??15,ent:0,ej:false,rows:[{id:1,monto:0,pago:''}]});
@@ -177,15 +179,17 @@ const render=()=>{
 };
 
 const update=()=>{
-  let tc=0,td=0,te=0,malos=0;const lines=[];
+  let tc=0,td=0,te=0,malos=0;const lines=[],items=[];
   S.rows.forEach((r,i)=>{
     const c=calc(r),el=$('r-'+r.id);
     if(!el)return;
     if(!c){
       if(r.monto||r.pago)malos++;
       const m=!S.fc?'Falta la fecha de cambio (arriba de todo).':!r.monto&&!r.pago?'Cargá monto y fecha de pago.':!r.monto?'Falta cargar el monto.':'Falta cargar la fecha de pago.';
+      if(r.monto||r.pago)items.push({n:i+1,monto:r.monto,msg:m});
       el.innerHTML=`<div class="err" style="color:var(--mute);font-weight:400">${m}</div>`;return}
-    if(c.err){malos++;el.innerHTML=`<div class="err">${c.err}</div>`;return}
+    if(c.err){malos++;items.push({n:i+1,monto:r.monto,msg:c.err});el.innerHTML=`<div class="err">${c.err}</div>`;return}
+    items.push({n:i+1,monto:r.monto,pago:r.pago,...c});
     tc+=r.monto;td+=c.desc;te+=c.pagar;
     el.innerHTML=`<div><dt>Días</dt><dd>${c.d} (${pct(c.tt)})</dd></div><div><dt>Se descuenta</dt><dd>${fmt(c.desc)}</dd></div><div><dt>Se paga</dt><dd class="pay">${fmt(c.pagar)}</dd></div>`;
     lines.push(`${i+1}) ${fmt(r.monto)} · cobro ${dmy(r.pago)} · ${c.d} días (${pct(c.tt)}) → ${fmt(c.pagar)}`);
@@ -201,7 +205,48 @@ const update=()=>{
   const txt=[`Descuento de cheques · ${dmy(S.fc)}`,`Tasa ${String(S.tasa).replace('.',',')}% mensual`,'',...lines,'',`Total en cheques: ${fmt(tc)}`,`Total descuento: ${fmt(td)}`,`TOTAL A ENTREGAR: ${fmt(te)}`].concat(malos?[`⚠ ${malos===1?'1 cheque quedó afuera del total':malos+' cheques quedaron afuera del total'}.`]:[]).concat(S.ent?[`Entregó: ${fmt(S.ent)}`,f>0.004?`Falta entregar: ${fmt(f)}`:f<-0.004?`Se entregó de más: ${fmt(-f)}`:'Operación saldada ✓']:[]).join('\n');
   $('wa').href='https://wa.me/?text='+encodeURIComponent(txt);
   $('cp').dataset.t=txt;
+  R={items,tc,td,te,f,malos};
   save();
+};
+
+const imagen=()=>{
+  const W=640,P=28,G=12,sc=2,ink='#06222e',mute='#4a6a77',acc='#ff2e7e',ok='#0a7a55',bad='#c2185b';
+  const SG='"Space Grotesk",Inter,system-ui,sans-serif',IN='Inter,system-ui,-apple-system,sans-serif';
+  const ent=S.ent>0,fin=R.f>0.004?['Falta entregar',fmt(R.f)]:R.f<-0.004?['Se entregó de más',fmt(-R.f)]:['Operación saldada ✓',''];
+  const hTot=176+(ent?68:0)+(R.malos?34:0);
+  const H=118+R.items.reduce((a,it)=>a+(it.msg?76:106)+G,0)+hTot+56;
+  const c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;
+  const x=c.getContext('2d');x.scale(sc,sc);
+  const t=(s,px,py,font,col,al)=>{x.font=font;x.fillStyle=col;x.textAlign=al||'left';x.fillText(s,px,py)};
+  const box=(py,h,col)=>{x.fillStyle=col;x.beginPath();if(x.roundRect)x.roundRect(P,py,W-2*P,h,18);else x.rect(P,py,W-2*P,h);x.fill()};
+  x.fillStyle='#dff1f7';x.fillRect(0,0,W,H);
+  t('Descuento de cheques',P,58,'700 32px '+SG,ink);
+  t(`Fecha de cambio: ${dmy(S.fc)||'—'}  ·  Tasa: ${String(S.tasa).replace('.',',')}% mensual`,P,90,'400 15px '+IN,mute);
+  let y=112;const L=P+20,Rr=W-P-20;
+  R.items.forEach(it=>{
+    const h=it.msg?76:106;box(y,h,'#fff');
+    t('Cheque '+it.n,L,y+32,'700 19px '+SG,ink);
+    if(it.monto)t(fmt(it.monto),Rr,y+32,'600 19px '+IN,ink,'right');
+    if(it.msg)t('No suma: '+it.msg,L,y+58,'600 15px '+IN,bad);
+    else{
+      t(`Cobro ${dmy(it.pago)}  ·  ${it.d} días (${pct(it.tt)})`,L,y+58,'400 15px '+IN,mute);
+      t('Descuento: '+fmt(it.desc),L,y+86,'400 15px '+IN,mute);
+      t('Se paga: '+fmt(it.pagar),Rr,y+86,'700 17px '+IN,ok,'right');
+    }
+    y+=h+G;
+  });
+  box(y,hTot,ink);let ty=y+36;
+  const fila=(a,b)=>{t(a,L,ty,'400 16px '+IN,'#c9dde4');t(b,Rr,ty,'600 17px '+IN,'#fff','right');ty+=30};
+  fila('Total en cheques',fmt(R.tc));fila('Total descuento',fmt(R.td));
+  ty+=8;t('Total a entregar',L,ty,'400 16px '+IN,'#c9dde4');ty+=46;
+  t(fmt(R.te),L,ty,'700 40px '+SG,acc);ty+=14;
+  if(R.malos){ty+=26;t(`⚠ ${R.malos===1?'1 cheque quedó afuera del total':R.malos+' cheques quedaron afuera del total'}.`,L,ty,'600 15px '+IN,acc)}
+  if(ent){ty+=34;fila('Entregó',fmt(S.ent));t(fin[0],L,ty,'700 17px '+IN,'#fff');if(fin[1])t(fin[1],Rr,ty,'700 17px '+IN,'#fff','right')}
+  const n=new Date(),hh=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  t(`Hecho el ${dmy(today())} a las ${hh}`,W/2,H-24,'400 13px '+IN,mute,'center');
+  const b64=atob(c.toDataURL('image/png').split(',')[1]),u=new Uint8Array(b64.length);
+  for(let i=0;i<b64.length;i++)u[i]=b64.charCodeAt(i);
+  return new File([u],`cheques-${(S.fc||today()).split('-').reverse().join('-')}.png`,{type:'image/png'});
 };
 
 const bind=()=>{
@@ -229,6 +274,15 @@ const bind=()=>{
   $('clr').addEventListener('click',()=>{$('conf').classList.add('on');$('conf').scrollIntoView({block:'center'})});
   $('no').addEventListener('click',()=>$('conf').classList.remove('on'));
   $('si').addEventListener('click',()=>{S=empty(S.tasa);uid=2;$('conf').classList.remove('on');render();scrollTo(0,0)});
+  $('img').addEventListener('click',async()=>{
+    const b=$('img'),file=imagen();
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file]})}catch(err){if(err.name!=='AbortError'){b.textContent='No se pudo enviar';setTimeout(()=>b.textContent='Enviar como imagen',2000)}}
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    }
+  });
   $('cp').addEventListener('click',async()=>{
     const b=$('cp');
     try{await navigator.clipboard.writeText(b.dataset.t||'');b.textContent='¡Copiado!'}catch(err){b.textContent='No se pudo copiar'}
