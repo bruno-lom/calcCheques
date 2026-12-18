@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cheques">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#dff1f7">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1c1c1f">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <title>Descuento de cheques</title>
@@ -15,10 +15,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--acc:#ff2e7e}
-:root{--bg:#dff1f7;--card:#fff;--ink:#06222e;--mute:#4a6a77;--line:#c4e0ea;--ok:#0a7a55;--bad:#c2185b}
-@supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#fff,#0c3242);--ink:light-dark(#06222e,#e6f5fa);--mute:light-dark(#4a6a77,#9cc0cd);--line:light-dark(#c4e0ea,#1d4b5c);--ok:light-dark(#0a7a55,#4fd1a1);--bad:light-dark(#c2185b,#ff7aa8)}}
-:root{--totbg:var(--ink);--totfg:var(--bg);--totbd:transparent}
-@supports (color:light-dark(#000,#fff)){@media (prefers-color-scheme:dark){:root{--totbg:var(--card);--totfg:var(--ink);--totbd:var(--acc)}}}
+:root{--bg:#1c1c1f;--card:#fff;--ink:#1c1c1f;--mute:#5f5f68;--line:#d9d9de;--inp:#f3f3f5;--onbg:#fff;--sub:#a1a1aa;--ok:#0a7a55;--bad:#c2185b}
+@supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#1c1c1f,#0e0e10);--card:light-dark(#fff,#222226);--ink:light-dark(#1c1c1f,#f2f2f4);--mute:light-dark(#5f5f68,#a1a1aa);--line:light-dark(#d9d9de,#3a3a40);--inp:light-dark(#f3f3f5,#18181b);--onbg:light-dark(#fff,#f2f2f4);--ok:light-dark(#0a7a55,#4fd1a1);--bad:light-dark(#c2185b,#ff7aa8)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -26,7 +24,7 @@ body{background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,-apple-
 main{max-width:640px;margin:0 auto}
 h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif}
 label{display:block;font-size:15px;font-weight:600;color:var(--mute)}
-input{display:block;width:100%;margin-top:6px;font:600 20px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px;-webkit-appearance:none;appearance:none}
+input{display:block;width:100%;margin-top:6px;font:600 20px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:var(--inp);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px;-webkit-appearance:none;appearance:none}
 input:focus{outline:none;border-color:var(--acc)}
 button,.btn{font:600 18px Inter,system-ui,sans-serif;min-height:52px;border-radius:14px;border:0;cursor:pointer;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 button:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -41,8 +39,8 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-off
 
 <style>
 header.top{padding:28px 0 4px}
-h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0}
-.ej{display:none;margin:10px 0 0;font-size:14px;color:var(--mute)}
+h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0;color:var(--onbg)}
+.ej{display:none;margin:10px 0 0;font-size:14px;color:var(--sub)}
 .ej.on{display:block}
 </style>
 <header class="top">
@@ -76,20 +74,19 @@ h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0}
 .res dd{margin:0;font-weight:600;font-size:18px;text-align:right}
 .res dd.pay{color:var(--ok);font-size:20px}
 .err{grid-column:1/-1;color:var(--bad);font-weight:600;font-size:15px}
-.add{width:100%;margin-top:14px;background:transparent;color:var(--ink);border:2px dashed var(--ink);font-size:19px}
+.add{width:100%;margin-top:14px;background:transparent;color:var(--onbg);border:2px dashed var(--onbg);font-size:19px}
 @media(max-width:520px){.chq .two,.base .two{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="lista" aria-label="Cheques"></section>
 <button class="add" id="add" type="button">+ Agregar cheque</button>
 
 <style>
-.tot{background:var(--totbg);color:var(--totfg);border:2px solid var(--totbd);margin-top:22px;scroll-margin-top:16px}
+.tot{border:2px solid var(--acc);margin-top:22px;scroll-margin-top:16px}
 .tot label{color:inherit;opacity:.8}
 .tot .k{font-size:15px;opacity:.8;margin:0}
 .big{font-size:clamp(34px,10vw,48px);line-height:1.05;font-weight:700;color:var(--acc);margin:4px 0 14px;overflow-wrap:anywhere}
 .tot dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 16px}
 .tot dt{font-size:14px;opacity:.8}.tot dd{margin:0;font-weight:600;font-size:18px;overflow-wrap:anywhere}
-.tot input{background:transparent;color:inherit;border-color:currentColor}
 .falta{margin:10px 0 0;font-weight:600;font-size:18px}
 .aviso{margin:0 0 14px;font-weight:600;font-size:16px;color:var(--acc)}
 .aviso:empty{display:none}
@@ -117,7 +114,7 @@ h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0}
 .conf.on{display:block}
 .conf p{margin:0 0 12px;font-weight:600;font-size:18px}
 .conf .si{background:var(--bad);color:#fff}
-.conf .no{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.conf .no{background:var(--inp);color:var(--ink);border:2px solid var(--line)}
 </style>
 <div class="acts">
   <a class="btn wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Enviar resumen por WhatsApp</a>
@@ -133,7 +130,7 @@ h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0}
 </main>
 
 <style>
-.barra{position:fixed;left:0;right:0;bottom:0;z-index:5;display:block;width:100%;min-height:0;border-radius:0;padding:12px max(20px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:var(--totbg);color:var(--totfg);border:0;border-top:2px solid var(--totbd);box-shadow:0 -4px 16px rgba(0,0,0,.15);transition:transform .2s,visibility .2s}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:5;display:block;width:100%;min-height:0;border-radius:0;padding:12px max(20px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:var(--bg);color:var(--onbg);border:0;border-top:2px solid var(--acc);transition:transform .2s,visibility .2s}
 .barra.off{transform:translateY(110%);visibility:hidden}
 .barra div{max-width:640px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .barra span{font-size:15px;opacity:.85;text-align:left}
@@ -221,7 +218,7 @@ const update=()=>{
 };
 
 const imagen=()=>{
-  const W=640,P=28,G=12,sc=2,ink='#06222e',mute='#4a6a77',acc='#ff2e7e',ok='#0a7a55',bad='#c2185b';
+  const W=640,P=28,G=12,sc=2,ink='#1c1c1f',mute='#5f5f68',sub='#a1a1aa',acc='#ff2e7e',ok='#0a7a55',bad='#c2185b';
   const SG='"Space Grotesk",Inter,system-ui,sans-serif',IN='Inter,system-ui,-apple-system,sans-serif';
   const ent=S.ent>0,fin=R.f>0.004?['Falta entregar',fmt(R.f)]:R.f<-0.004?['Se entregó de más',fmt(-R.f)]:['Operación saldada ✓',''];
   const hTot=176+(ent?68:0)+(R.malos?34:0);
@@ -229,10 +226,10 @@ const imagen=()=>{
   const c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;
   const x=c.getContext('2d');x.scale(sc,sc);
   const t=(s,px,py,font,col,al)=>{x.font=font;x.fillStyle=col;x.textAlign=al||'left';x.fillText(s,px,py)};
-  const box=(py,h,col)=>{x.fillStyle=col;x.beginPath();if(x.roundRect)x.roundRect(P,py,W-2*P,h,18);else x.rect(P,py,W-2*P,h);x.fill()};
-  x.fillStyle='#dff1f7';x.fillRect(0,0,W,H);
-  t('Descuento de cheques',P,58,'700 32px '+SG,ink);
-  t(`Fecha de cambio: ${dmy(S.fc)||'—'}  ·  Tasa: ${String(S.tasa).replace('.',',')}% mensual`,P,90,'400 15px '+IN,mute);
+  const box=(py,h,col,i=0)=>{x.fillStyle=col;x.beginPath();if(x.roundRect)x.roundRect(P+i,py+i,W-2*P-2*i,h-2*i,18-i);else x.rect(P+i,py+i,W-2*P-2*i,h-2*i);x.fill()};
+  x.fillStyle=ink;x.fillRect(0,0,W,H);
+  t('Descuento de cheques',P,58,'700 32px '+SG,'#fff');
+  t(`Fecha de cambio: ${dmy(S.fc)||'—'}  ·  Tasa: ${String(S.tasa).replace('.',',')}% mensual`,P,90,'400 15px '+IN,sub);
   let y=112;const L=P+20,Rr=W-P-20;
   R.items.forEach(it=>{
     const h=it.msg?76:106;box(y,h,'#fff');
@@ -246,15 +243,15 @@ const imagen=()=>{
     }
     y+=h+G;
   });
-  box(y,hTot,ink);let ty=y+36;
-  const fila=(a,b)=>{t(a,L,ty,'400 16px '+IN,'#c9dde4');t(b,Rr,ty,'600 17px '+IN,'#fff','right');ty+=30};
+  box(y,hTot,acc);box(y,hTot,'#fff',3);let ty=y+36;
+  const fila=(a,b)=>{t(a,L,ty,'400 16px '+IN,mute);t(b,Rr,ty,'600 17px '+IN,ink,'right');ty+=30};
   fila('Total en cheques',fmt(R.tc));fila('Total descuento',fmt(R.td));
-  ty+=8;t('Total a entregar',L,ty,'400 16px '+IN,'#c9dde4');ty+=46;
+  ty+=8;t('Total a entregar',L,ty,'400 16px '+IN,mute);ty+=46;
   t(fmt(R.te),L,ty,'700 40px '+SG,acc);ty+=14;
   if(R.malos){ty+=26;t(`⚠ ${R.malos===1?'1 cheque quedó afuera del total':R.malos+' cheques quedaron afuera del total'}.`,L,ty,'600 15px '+IN,acc)}
-  if(ent){ty+=34;fila('Entregó',fmt(S.ent));t(fin[0],L,ty,'700 17px '+IN,'#fff');if(fin[1])t(fin[1],Rr,ty,'700 17px '+IN,'#fff','right')}
+  if(ent){ty+=34;fila('Entregó',fmt(S.ent));t(fin[0],L,ty,'700 17px '+IN,ink);if(fin[1])t(fin[1],Rr,ty,'700 17px '+IN,ink,'right')}
   const n=new Date(),hh=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
-  t(`Hecho el ${dmy(today())} a las ${hh}`,W/2,H-24,'400 13px '+IN,mute,'center');
+  t(`Hecho el ${dmy(today())} a las ${hh}`,W/2,H-24,'400 13px '+IN,sub,'center');
   const b64=atob(c.toDataURL('image/png').split(',')[1]),u=new Uint8Array(b64.length);
   for(let i=0;i<b64.length;i++)u[i]=b64.charCodeAt(i);
   return new File([u],`cheques-${(S.fc||today()).split('-').reverse().join('-')}.png`,{type:'image/png'});

@@ -53,7 +53,7 @@ Segundo caso: fecha de cambio 16/12/2026, 3 cheques de $500.000 con pago 28/01, 
   - Agregar y quitar cheque.
   - Campo "Entregó" → muestra "Falta entregar", "Se entregó de más" u "Operación saldada" (lo mismo en pantalla y en el resumen de WhatsApp).
   - **Enviar resumen por WhatsApp** (link `https://wa.me/?text=...`).
-  - **Enviar como imagen:** dibuja el resumen en un `<canvas>` (PNG a 2×, colores claros fijos), con cada cheque, los totales, lo entregado, los cheques que no suman y "Hecho el dd/mm/aaaa a las hh:mm" como constancia. Se comparte con `navigator.share({files})` (menú Compartir de iOS → WhatsApp); si el navegador no lo permite, se descarga. El PNG se arma de forma sincrónica para no perder el gesto del usuario en iOS. Se suma al botón de texto, no lo reemplaza.
+  - **Enviar como imagen:** dibuja el resumen en un `<canvas>` (PNG a 2×, paleta grafito y rosa fija), con cada cheque, los totales, lo entregado, los cheques que no suman y "Hecho el dd/mm/aaaa a las hh:mm" como constancia. Se comparte con `navigator.share({files})` (menú Compartir de iOS → WhatsApp); si el navegador no lo permite, se descarga. El PNG se arma de forma sincrónica para no perder el gesto del usuario en iOS. Se suma al botón de texto, no lo reemplaza.
   - **Avisos:**
     - Cheques con error o a medio cargar no suman: debajo del total aparece "⚠ N cheque(s) no se está(n) sumando" y el resumen agrega "⚠ N cheque(s) quedó/quedaron afuera del total". Un cheque totalmente vacío no cuenta.
     - Cada cheque incompleto dice qué falta: fecha de cambio, monto o fecha de pago.
@@ -61,7 +61,7 @@ Segundo caso: fecha de cambio 16/12/2026, 3 cheques de $500.000 con pago 28/01, 
   - **Barra fija abajo** con "Total a entregar": se oculta cuando el bloque de totales está a la vista (IntersectionObserver) o cuando hay un campo con foco (teclado abierto en iOS). Tocarla lleva a los totales.
   - **Copiar** resumen (clipboard).
   - **Limpiar**, con confirmación propia en la página (no usa `confirm()`). Resetea los cheques, pone la fecha de hoy y conserva la tasa.
-- **Diseño:** mobile-first, ancho máximo 640px, fondo celeste `#dff1f7`, tinta `#06222e`, acento rosa `#ff2e7e`, verde para "Se paga". Tiene modo oscuro con `light-dark()`, dentro de `@supports`; antes hay colores claros fijos como respaldo para iOS < 17.5 (ahí no hay modo oscuro). El bloque de totales y la barra usan `--totbg/--totfg/--totbd`: en modo claro fondo tinta oscuro; en modo oscuro fondo de tarjeta con borde rosa (para que no quede un recuadro claro que encandile). Botones de 44–52px y fuente de inputs ≥16px (para que iOS no haga zoom).
+- **Diseño:** mobile-first, ancho máximo 640px. Paleta "grafito y rosa": fondo grafito sólido `#1c1c1f` (sin degradés ni sombras), tarjetas blancas, tinta `#1c1c1f`, campos `#f3f3f5`, acento rosa `#ff2e7e`, verde para "Se paga". El bloque de totales es una tarjeta con borde rosa; la barra fija es grafito con línea rosa arriba. Variables CSS: `--bg --card --ink --mute --line --inp --onbg --sub --ok --bad --acc`. Modo oscuro con `light-dark()` dentro de `@supports` (fondo `#0e0e10`, tarjetas `#222226`); antes van los colores claros fijos como respaldo para iOS < 17.5. Status bar `black-translucent` y `theme-color` grafito. La imagen para WhatsApp usa la misma paleta (colores fijos). Botones de 44–52px y fuente de inputs ≥16px (para que iOS no haga zoom).
 - Metas PWA para iOS: `apple-mobile-web-app-capable`, título "Cheques", `viewport-fit=cover` con safe-area.
 
 ## Limitaciones conocidas
