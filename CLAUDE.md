@@ -1,0 +1,68 @@
+# Descuento de cheques — contexto del proyecto
+
+## Qué es
+Mini web app (un solo `index.html` + `icon.png`) para calcular el **descuento de cheques diferidos**: se adelanta plata hoy a cambio de cheques con fecha de cobro futura y se cobra un interés simple por los días que faltan.
+
+- **Usuario final:** una persona poco amiga de la tecnología, usa la app **desde un iPhone** (Safari → "Agregar a pantalla de inicio").
+- **Prioridad absoluta:** simple, campos grandes, imposible de romper. No agregar complejidad sin pedirlo.
+- Reemplaza una planilla de Excel. Antes se armó un .xlsx, pero se descartó por incómodo en el celular.
+
+## Deploy
+- Hosting: **GitHub Pages**, repo público, rama `main`, carpeta raíz `/`.
+- Archivos en la raíz: `index.html`, `icon.png` (180×180, apple-touch-icon).
+- Sin build step, sin dependencias. Solo carga Google Fonts (Space Grotesk + Inter).
+
+## Lógica de cálculo (no cambiar sin confirmar)
+Datos globales de la operación: **fecha de cambio** y **tasa mensual** (default 15%).
+Por cada cheque: **monto** y **fecha de pago**.
+
+```
+dias          = fechaPago − fechaCambio          (días corridos, calculado en UTC para evitar DST)
+tasaDiaria    = tasaMensual / 30
+tasaTotal     = dias × tasaDiaria                (interés simple, lineal)
+descuento     = monto × tasaTotal
+aPagar        = monto − descuento
+totalEntregar = Σ aPagar
+faltaEntregar = totalEntregar − entregó
+```
+- Si `fechaPago < fechaCambio`, se muestra un error en ese cheque y no suma.
+- Sin redondeo intermedio; se muestra con 2 decimales en formato `es-AR` (`$ 2.695.300,00`).
+- Sin días de clearing, sin ajuste por fin de semana o feriado, sin comisiones ni impuestos (decidido así a propósito).
+
+### Caso de prueba (tiene que dar exacto)
+Fecha de cambio 17/12/2026, tasa 15%, 4 cheques de $2.695.300 con pago 12/01/2027, 25/01/2027, 28/01/2027 y 10/02/2027:
+- Días: 26 / 39 / 42 / 55
+- Descuento total: **$ 2.183.193,00**
+- Total a entregar: **$ 8.598.007,00**
+
+Segundo caso: fecha de cambio 16/12/2026, 3 cheques de $500.000 con pago 28/01, 08/02 y 18/02/2027 → 43/54/64 días, descuento $402.500, total a entregar **$1.097.500**.
+
+## Implementación actual (`index.html`)
+- HTML + CSS + JS vanilla en un solo archivo, sin frameworks.
+- **Estado:** `S = { fc, tasa, ent, ej, rows: [{ id, monto, pago }] }`
+  - `fc` y `pago` como strings `YYYY-MM-DD` (de `<input type="date">`).
+  - `ej: true` → muestra el aviso "Cargado con un ejemplo".
+- **Persistencia:** `localStorage` con la clave `descuento-cheques-v1`, dentro de try/catch. Si no hay nada guardado, arranca con el caso de prueba como ejemplo.
+- **Render:** la lista de cheques se re-renderiza solo al agregar o quitar; al escribir se actualizan los resultados en el lugar (para no perder el foco).
+- **Inputs de dinero:** `inputmode="decimal"`, se parsean quitando puntos (coma = decimal) y se formatean al salir del campo.
+- **Funciones:**
+  - Agregar y quitar cheque.
+  - Campo "Entregó" → muestra "Falta entregar", "Se entregó de más" u "Operación saldada".
+  - **Enviar resumen por WhatsApp** (link `https://wa.me/?text=...`).
+  - **Copiar** resumen (clipboard).
+  - **Limpiar**, con confirmación propia en la página (no usa `confirm()`). Resetea los cheques, pone la fecha de hoy y conserva la tasa.
+- **Diseño:** mobile-first, ancho máximo 640px, fondo celeste `#dff1f7`, tinta `#06222e`, acento rosa `#ff2e7e`, verde para "Se paga". Tiene modo oscuro con `light-dark()`. Botones de 44–52px y fuente de inputs ≥16px (para que iOS no haga zoom).
+- Metas PWA para iOS: `apple-mobile-web-app-capable`, título "Cheques", `viewport-fit=cover` con safe-area.
+
+## Limitaciones conocidas
+- Los datos viven solo en el teléfono de quien la usa (localStorage): no hay historial ni sincronización.
+- No hay service worker, así que no funciona offline si nunca se cargó.
+
+## Ideas posibles (no pedidas todavía, consultar antes)
+- Historial de operaciones guardadas.
+- Manifest + service worker para que funcione offline.
+- Tasa distinta por cheque.
+
+## Preferencias del dueño (Bruno)
+- Respuestas concisas, paso a paso, en español.
+- Definir el alcance conversando antes de implementar.
