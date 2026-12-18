@@ -129,7 +129,11 @@ const $=i=>document.getElementById(i);
 const money=n=>n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmt=n=>'$ '+money(n);
 const pct=n=>(n*100).toLocaleString('es-AR',{maximumFractionDigits:2})+'%';
-const parse=s=>{const n=parseFloat(String(s??'').replace(/[^\d,]/g,'').replace(',','.'));return isFinite(n)?n:0};
+const parse=s=>{
+  let t=String(s??'').replace(/[^\d.,]/g,'');
+  if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');      // 1.234,56 → coma decimal
+  else if(!/^\d*\.\d{1,2}$/.test(t))t=t.replace(/\./g,'');        // 2.695.300 → puntos de miles
+  const n=parseFloat(t);return isFinite(n)?n:0};                  // 15.5 / 500000.50 → punto decimal
 const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 const utc=s=>{const p=s.split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2])};
 const dmy=s=>s?s.split('-').reverse().join('/'):'';
@@ -182,7 +186,7 @@ const update=()=>{
   const f=te-S.ent;
   $('falta').textContent=S.ent?(f>0.004?'Falta entregar: '+fmt(f):f<-0.004?'Se entregó de más: '+fmt(-f):'Operación saldada ✓'):'';
   $('ej').classList.toggle('on',!!S.ej);
-  const txt=[`Descuento de cheques · ${dmy(S.fc)}`,`Tasa ${String(S.tasa).replace('.',',')}% mensual`,'',...lines,'',`Total en cheques: ${fmt(tc)}`,`Total descuento: ${fmt(td)}`,`TOTAL A ENTREGAR: ${fmt(te)}`].concat(S.ent?[`Entregó: ${fmt(S.ent)}`,`Falta entregar: ${fmt(Math.max(f,0))}`]:[]).join('\n');
+  const txt=[`Descuento de cheques · ${dmy(S.fc)}`,`Tasa ${String(S.tasa).replace('.',',')}% mensual`,'',...lines,'',`Total en cheques: ${fmt(tc)}`,`Total descuento: ${fmt(td)}`,`TOTAL A ENTREGAR: ${fmt(te)}`].concat(S.ent?[`Entregó: ${fmt(S.ent)}`,f>0.004?`Falta entregar: ${fmt(f)}`:f<-0.004?`Se entregó de más: ${fmt(-f)}`:'Operación saldada ✓']:[]).join('\n');
   $('wa').href='https://wa.me/?text='+encodeURIComponent(txt);
   $('cp').dataset.t=txt;
   save();
