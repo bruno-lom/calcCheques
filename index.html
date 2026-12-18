@@ -17,6 +17,8 @@
 :root{color-scheme:light dark;--acc:#ff2e7e}
 :root{--bg:#dff1f7;--card:#fff;--ink:#06222e;--mute:#4a6a77;--line:#c4e0ea;--ok:#0a7a55;--bad:#c2185b}
 @supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#fff,#0c3242);--ink:light-dark(#06222e,#e6f5fa);--mute:light-dark(#4a6a77,#9cc0cd);--line:light-dark(#c4e0ea,#1d4b5c);--ok:light-dark(#0a7a55,#4fd1a1);--bad:light-dark(#c2185b,#ff7aa8)}}
+:root{--totbg:var(--ink);--totfg:var(--bg);--totbd:transparent}
+@supports (color:light-dark(#000,#fff)){@media (prefers-color-scheme:dark){:root{--totbg:var(--card);--totfg:var(--ink);--totbd:var(--acc)}}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -81,7 +83,7 @@ h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0}
 <button class="add" id="add" type="button">+ Agregar cheque</button>
 
 <style>
-.tot{background:var(--ink);color:var(--bg);margin-top:22px}
+.tot{background:var(--totbg);color:var(--totfg);border:2px solid var(--totbd);margin-top:22px;scroll-margin-top:16px}
 .tot label{color:inherit;opacity:.8}
 .tot .k{font-size:15px;opacity:.8;margin:0}
 .big{font-size:clamp(34px,10vw,48px);line-height:1.05;font-weight:700;color:var(--acc);margin:4px 0 14px;overflow-wrap:anywhere}
@@ -93,7 +95,7 @@ h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0}
 .aviso:empty{display:none}
 .hint.mal{color:var(--bad);font-weight:600}
 </style>
-<section class="card tot" aria-label="Totales">
+<section class="card tot" id="tot" aria-label="Totales">
   <p class="k">Total a entregar</p>
   <p class="big" id="tEnt">$ 0,00</p>
   <p class="aviso" id="aviso" role="status"></p>
@@ -129,6 +131,15 @@ h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0}
 </div>
 
 </main>
+
+<style>
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:5;display:block;width:100%;min-height:0;border-radius:0;padding:12px max(20px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:var(--totbg);color:var(--totfg);border:0;border-top:2px solid var(--totbd);box-shadow:0 -4px 16px rgba(0,0,0,.15);transition:transform .2s,visibility .2s}
+.barra.off{transform:translateY(110%);visibility:hidden}
+.barra div{max-width:640px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.barra span{font-size:15px;opacity:.85;text-align:left}
+.barra strong{font:700 clamp(22px,6.5vw,28px) "Space Grotesk",Inter,sans-serif;color:var(--acc);white-space:nowrap}
+</style>
+<button class="barra off" id="barra" type="button" aria-label="Ver totales"><div><span>Total a entregar</span><strong id="bTot">$ 0,00</strong></div></button>
 
 <script>
 {
@@ -198,7 +209,7 @@ const update=()=>{
   $('tdia').classList.toggle('mal',!S.tasa);
   const aviso=malos?`⚠ ${malos===1?'1 cheque no se está sumando':malos+' cheques no se están sumando'}. Revisalos arriba.`:'';
   $('aviso').textContent=aviso;
-  $('tEnt').textContent=fmt(te);$('tChq').textContent=fmt(tc);$('tDesc').textContent=fmt(td);
+  $('tEnt').textContent=fmt(te);$('bTot').textContent=fmt(te);$('tChq').textContent=fmt(tc);$('tDesc').textContent=fmt(td);
   const f=te-S.ent;
   $('falta').textContent=S.ent?(f>0.004?'Falta entregar: '+fmt(f):f<-0.004?'Se entregó de más: '+fmt(-f):'Operación saldada ✓'):'';
   $('ej').classList.toggle('on',!!S.ej);
@@ -290,10 +301,21 @@ const bind=()=>{
   });
 };
 
+// barra fija: visible salvo cuando se ven los totales o el teclado está abierto
+let totVis=false,foco=false;
+const barra=()=>$('barra').classList.toggle('off',totVis||foco);
+const initBarra=()=>{
+  if('IntersectionObserver' in window)new IntersectionObserver(e=>{totVis=e[0].isIntersecting;barra()}).observe($('tot'));
+  document.addEventListener('focusin',e=>{if(e.target.matches('input')){foco=true;barra()}});
+  document.addEventListener('focusout',()=>{foco=false;setTimeout(barra,50)});
+  $('barra').addEventListener('click',()=>$('tot').scrollIntoView({behavior:'smooth',block:'start'}));
+  barra();
+};
+
 const start=d=>{
   S=(d&&Array.isArray(d.rows))?d:(load()||sample());
   uid=Math.max(0,...S.rows.map(r=>r.id))+1;
-  bind();render();
+  bind();render();initBarra();
 };
 start({});
 }

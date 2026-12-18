@@ -58,9 +58,10 @@ Segundo caso: fecha de cambio 16/12/2026, 3 cheques de $500.000 con pago 28/01, 
     - Cheques con error o a medio cargar no suman: debajo del total aparece "⚠ N cheque(s) no se está(n) sumando" y el resumen agrega "⚠ N cheque(s) quedó/quedaron afuera del total". Un cheque totalmente vacío no cuenta.
     - Cada cheque incompleto dice qué falta: fecha de cambio, monto o fecha de pago.
     - Tasa vacía o 0 → "⚠ Falta cargar la tasa mensual." en rojo, en lugar de la tasa diaria.
+  - **Barra fija abajo** con "Total a entregar": se oculta cuando el bloque de totales está a la vista (IntersectionObserver) o cuando hay un campo con foco (teclado abierto en iOS). Tocarla lleva a los totales.
   - **Copiar** resumen (clipboard).
   - **Limpiar**, con confirmación propia en la página (no usa `confirm()`). Resetea los cheques, pone la fecha de hoy y conserva la tasa.
-- **Diseño:** mobile-first, ancho máximo 640px, fondo celeste `#dff1f7`, tinta `#06222e`, acento rosa `#ff2e7e`, verde para "Se paga". Tiene modo oscuro con `light-dark()`, dentro de `@supports`; antes hay colores claros fijos como respaldo para iOS < 17.5 (ahí no hay modo oscuro). Botones de 44–52px y fuente de inputs ≥16px (para que iOS no haga zoom).
+- **Diseño:** mobile-first, ancho máximo 640px, fondo celeste `#dff1f7`, tinta `#06222e`, acento rosa `#ff2e7e`, verde para "Se paga". Tiene modo oscuro con `light-dark()`, dentro de `@supports`; antes hay colores claros fijos como respaldo para iOS < 17.5 (ahí no hay modo oscuro). El bloque de totales y la barra usan `--totbg/--totfg/--totbd`: en modo claro fondo tinta oscuro; en modo oscuro fondo de tarjeta con borde rosa (para que no quede un recuadro claro que encandile). Botones de 44–52px y fuente de inputs ≥16px (para que iOS no haga zoom).
 - Metas PWA para iOS: `apple-mobile-web-app-capable`, título "Cheques", `viewport-fit=cover` con safe-area.
 
 ## Limitaciones conocidas
