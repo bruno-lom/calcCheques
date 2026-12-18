@@ -14,7 +14,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#fff,#0c3242);--ink:light-dark(#06222e,#e6f5fa);--mute:light-dark(#4a6a77,#9cc0cd);--line:light-dark(#c4e0ea,#1d4b5c);--acc:#ff2e7e;--ok:light-dark(#0a7a55,#4fd1a1);--bad:light-dark(#c2185b,#ff7aa8)}
+:root{color-scheme:light dark;--acc:#ff2e7e}
+:root{--bg:#dff1f7;--card:#fff;--ink:#06222e;--mute:#4a6a77;--line:#c4e0ea;--ok:#0a7a55;--bad:#c2185b}
+@supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#fff,#0c3242);--ink:light-dark(#06222e,#e6f5fa);--mute:light-dark(#4a6a77,#9cc0cd);--line:light-dark(#c4e0ea,#1d4b5c);--ok:light-dark(#0a7a55,#4fd1a1);--bad:light-dark(#c2185b,#ff7aa8)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -87,10 +89,14 @@ h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0}
 .tot dt{font-size:14px;opacity:.8}.tot dd{margin:0;font-weight:600;font-size:18px;overflow-wrap:anywhere}
 .tot input{background:transparent;color:inherit;border-color:currentColor}
 .falta{margin:10px 0 0;font-weight:600;font-size:18px}
+.aviso{margin:0 0 14px;font-weight:600;font-size:16px;color:var(--acc)}
+.aviso:empty{display:none}
+.hint.mal{color:var(--bad);font-weight:600}
 </style>
 <section class="card tot" aria-label="Totales">
   <p class="k">Total a entregar</p>
   <p class="big" id="tEnt">$ 0,00</p>
+  <p class="aviso" id="aviso" role="status"></p>
   <dl>
     <div><dt>Total en cheques</dt><dd id="tChq">$ 0,00</dd></div>
     <div><dt>Total descuento</dt><dd id="tDesc">$ 0,00</dd></div>
@@ -171,22 +177,28 @@ const render=()=>{
 };
 
 const update=()=>{
-  let tc=0,td=0,te=0;const lines=[];
+  let tc=0,td=0,te=0,malos=0;const lines=[];
   S.rows.forEach((r,i)=>{
     const c=calc(r),el=$('r-'+r.id);
     if(!el)return;
-    if(!c){el.innerHTML='<div class="err" style="color:var(--mute);font-weight:400">Cargá monto y fecha de pago.</div>';return}
-    if(c.err){el.innerHTML=`<div class="err">${c.err}</div>`;return}
+    if(!c){
+      if(r.monto||r.pago)malos++;
+      const m=!S.fc?'Falta la fecha de cambio (arriba de todo).':!r.monto&&!r.pago?'Cargá monto y fecha de pago.':!r.monto?'Falta cargar el monto.':'Falta cargar la fecha de pago.';
+      el.innerHTML=`<div class="err" style="color:var(--mute);font-weight:400">${m}</div>`;return}
+    if(c.err){malos++;el.innerHTML=`<div class="err">${c.err}</div>`;return}
     tc+=r.monto;td+=c.desc;te+=c.pagar;
     el.innerHTML=`<div><dt>Días</dt><dd>${c.d} (${pct(c.tt)})</dd></div><div><dt>Se descuenta</dt><dd>${fmt(c.desc)}</dd></div><div><dt>Se paga</dt><dd class="pay">${fmt(c.pagar)}</dd></div>`;
     lines.push(`${i+1}) ${fmt(r.monto)} · cobro ${dmy(r.pago)} · ${c.d} días (${pct(c.tt)}) → ${fmt(c.pagar)}`);
   });
-  $('tdia').textContent='Tasa diaria: '+pct(S.tasa/100/30);
+  $('tdia').textContent=S.tasa?'Tasa diaria: '+pct(S.tasa/100/30):'⚠ Falta cargar la tasa mensual.';
+  $('tdia').classList.toggle('mal',!S.tasa);
+  const aviso=malos?`⚠ ${malos===1?'1 cheque no se está sumando':malos+' cheques no se están sumando'}. Revisalos arriba.`:'';
+  $('aviso').textContent=aviso;
   $('tEnt').textContent=fmt(te);$('tChq').textContent=fmt(tc);$('tDesc').textContent=fmt(td);
   const f=te-S.ent;
   $('falta').textContent=S.ent?(f>0.004?'Falta entregar: '+fmt(f):f<-0.004?'Se entregó de más: '+fmt(-f):'Operación saldada ✓'):'';
   $('ej').classList.toggle('on',!!S.ej);
-  const txt=[`Descuento de cheques · ${dmy(S.fc)}`,`Tasa ${String(S.tasa).replace('.',',')}% mensual`,'',...lines,'',`Total en cheques: ${fmt(tc)}`,`Total descuento: ${fmt(td)}`,`TOTAL A ENTREGAR: ${fmt(te)}`].concat(S.ent?[`Entregó: ${fmt(S.ent)}`,f>0.004?`Falta entregar: ${fmt(f)}`:f<-0.004?`Se entregó de más: ${fmt(-f)}`:'Operación saldada ✓']:[]).join('\n');
+  const txt=[`Descuento de cheques · ${dmy(S.fc)}`,`Tasa ${String(S.tasa).replace('.',',')}% mensual`,'',...lines,'',`Total en cheques: ${fmt(tc)}`,`Total descuento: ${fmt(td)}`,`TOTAL A ENTREGAR: ${fmt(te)}`].concat(malos?[`⚠ ${malos===1?'1 cheque quedó afuera del total':malos+' cheques quedaron afuera del total'}.`]:[]).concat(S.ent?[`Entregó: ${fmt(S.ent)}`,f>0.004?`Falta entregar: ${fmt(f)}`:f<-0.004?`Se entregó de más: ${fmt(-f)}`:'Operación saldada ✓']:[]).join('\n');
   $('wa').href='https://wa.me/?text='+encodeURIComponent(txt);
   $('cp').dataset.t=txt;
   save();
